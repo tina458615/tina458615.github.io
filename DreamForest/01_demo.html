@@ -332,7 +332,7 @@
       ],
       F08: [
         "畫面：阿蝶祝賀與任務完成標記。",
-        "操作：點擊「再玩一次」可重新開始關卡。"
+        "操作：點擊「完成關卡・返回主線」結束本關。"
       ]
     };
 
@@ -1123,12 +1123,20 @@
               </div>
             </div>
 
-            <button id="f08ReplayBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow-md mt-6 transition">
-              再玩一次
+            <button id="f08ReturnBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow-md mt-6 transition">
+              完成關卡・返回主線
             </button>
           </div>
         `;
-        document.getElementById("f08ReplayBtn").addEventListener("click", replayGame);
+        document.getElementById("f08ReturnBtn").addEventListener("click", () => {
+          state.taskCompleted = true;
+          saveState();
+          if (window.liff?.isInClient?.()) {
+            window.liff.closeWindow();
+          } else {
+            showToast("關卡已完成，可關閉此頁返回主線。");
+          }
+        });
       }
 
       updateDevPanel();
