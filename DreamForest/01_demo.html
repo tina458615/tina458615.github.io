@@ -64,6 +64,21 @@
       filter: drop-shadow(0 10px 18px rgba(0,0,0,0.22));
       transition: transform 0.08s ease-out;
     }
+    .slash-line {
+      position: absolute;
+      height: 4px;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, #fef08a 45%, #ffffff 100%);
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+      pointer-events: none;
+      z-index: 25;
+      transform-origin: left center;
+      animation: slashFade 0.35s ease-out forwards;
+    }
+    @keyframes slashFade {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
     /* Custom scrollbar for phone screen & dev panel */
     .thin-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .thin-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.18); border-radius: 9999px; }
@@ -111,7 +126,7 @@
         <!-- Rendered dynamically by JS -->
       </main>
 
-      <!-- In-Phone Modal / Overlay Layer (F03 Developer Hint and Warning, F04 Intro, F06 Plant Card) -->
+      <!-- In-Phone Modal / Overlay Layer (F02 Developer Hint and Warning, F03 Intro, F05 Plant Card) -->
       <div id="modalOverlay" class="hidden absolute inset-0 bg-black/55 backdrop-blur-[2px] z-30 flex items-center justify-center p-4">
         <div id="modalContent" class="w-full max-w-[360px] bg-white rounded-2xl shadow-2xl overflow-hidden fade-enter max-h-[90%] flex flex-col">
         </div>
@@ -159,10 +174,10 @@
         <h2 class="text-xs font-bold text-slate-700">關卡測試工具</h2>
         <div class="flex flex-wrap gap-2 pt-1">
           <button id="devJumpBatch2Btn" class="px-2.5 py-1.5 text-[11px] font-medium rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">
-            跳至 F03 第 2 批
+            跳至 F02 第 2 批
           </button>
           <button id="devJumpBatch3Btn" class="px-2.5 py-1.5 text-[11px] font-medium rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">
-            跳至 F03 第 3 批
+            跳至 F02 第 3 批
           </button>
           <button id="devClearStorageBtn" class="px-2.5 py-1.5 text-[11px] font-medium rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700">
             清除所有本機測試紀錄
@@ -184,8 +199,8 @@
         <div class="font-bold text-slate-700">共通介接與介面規範摘要：</div>
         <p>• 主要按鈕感應區 ≥ 48 × 48 CSS px；兩棵樹按鈕感應區嚴格分離不重疊。</p>
         <p>• 砍樹淡出及換批鎖定約 0.65 秒；同一樹、同一種子、同一洞不得重複計數。</p>
-        <p>• 種前以「種子 A–D」標示，不預先顯示植物名稱；關閉資訊卡後該洞才長出小苗。</p>
-        <p>• 無倒數、無分數、無失敗結束。</p>
+        <p>• 種前以「種子 A–D」標示，不預先顯示植物名稱；關閉資訊卡後該洞才長出小苗，四洞皆長出後顯示「完成種植」按鈕。</p>
+        <p>• 無倒數、無分數、無失敗結束；破關後返回 LINE@ 觀看破關故事並解鎖蒐集進度。</p>
       </section>
     </div>
   </aside>
@@ -281,58 +296,48 @@
     ];
 
     const STAGE_LIST = [
-      { id: "F01", label: "F01 開場故事" },
-      { id: "F02", label: "F02 樹木辨識" },
-      { id: "F03", label: "F03 三批砍樹" },
-      { id: "F04", label: "F04 準備種植" },
-      { id: "F05", label: "F05 拖曳種植" },
-      { id: "F06", label: "F06 植物知識卡" },
-      { id: "F07", label: "F07 真相卡" },
-      { id: "F08", label: "F08 回到現場" }
+      { id: "F01", label: "F01 辨識樹木" },
+      { id: "F02", label: "F02 三批砍樹" },
+      { id: "F03", label: "F03 準備種植" },
+      { id: "F04", label: "F04 拖種子入洞" },
+      { id: "F05", label: "F05 植物知識卡" },
+      { id: "F06", label: "F06 完成土地" }
     ];
 
     const STAGE_SPECS = {
       F01: [
-        "畫面：舊時檳榔林插圖 + 阿蝶對話為主 + 按鈕「把森林種回來」。",
-        "文案：阿蝶：「我們蝴蝶需要不同的植物，才能找到食物和生活的地方。幫我清理這片長滿檳榔樹的小土地，再種下新的植物吧！」",
-        "操作與判定：點擊「把森林種回來」(≥48×48px) 進入 F02。",
-        "規範：無倒數、無分數，精簡淡入動態。"
+        "畫面：標題「幫阿蝶整理家園」，對照檳榔樹（直立樹幹、葉集中頂端／這次移除）與落羽松（分枝樹冠、輪廓像三角形／保留在原地）。",
+        "文案：阿蝶「幫我清理檳榔樹，但要留下落羽松喔！檳榔樹的葉子集中在頂端，像一把張開的傘。落羽松有分枝的樹冠，這次要讓它留在原地喔！」",
+        "操作：點擊「我知道了，開始整理」進入 F02。",
+        "關鍵：兩種樹在 F02 使用相同樣式的砍樹按鈕，點檳榔才移除，點落羽松保持原樣。"
       ],
       F02: [
-        "畫面：檳榔樹（直立樹幹、葉集中頂端）與落羽松（分枝樹冠、輪廓像三角形）對照。",
-        "操作：點擊「我知道了，開始整理」進入 F03。",
-        "關鍵：兩者在 F03 將使用相同樣式的砍樹按鈕，考驗玩家視覺辨識。"
+        "批次：共 3 批，每批固定 2 棵檳榔 + 1 棵落羽松，砍完 2 棵檳榔才換批（留下空位、不即時補樹），第 3 批完成後進入 F03。",
+        "操作：支援「手指從樹側邊滑過砍樹（類切水果）」與「點擊砍樹按鈕」。",
+        "有效操作：砍對檳榔 → 鎖定 0.65 秒 → 樹淡出消失 → 更新「還剩 R 棵檳榔樹」「已整理 n／6」與進度條；全數移除短暫顯示「這一區整理好了！」。",
+        "無效操作：砍到落羽松 → 樹不變 → 阿蝶提醒「等等！這是落羽松，要把它留下來喔！」按「再看一次」關閉，不扣進度、不換景。",
+        "提示：場景提示「看清楚再砍樹。落羽松要留下，砍錯也沒關係，我會提醒你！」；6 秒閒置顯示「找找葉子集中在頂端的檳榔樹。」"
       ],
       F03: [
-        "每批開始先顯示給程式人員的滑動砍樹操作說明。",
-        "批次：共 3 批，每批固定 2 棵檳榔 + 1 棵落羽松，砍完 2 棵檳榔才換批（不即時補樹）。",
-        "有效操作：點檳榔 → 鎖定 0.65 秒 → 樹淡出消失 → 更新「還剩 R 棵」「已整理 n/6」。",
-        "無效操作：點落羽松 → 樹保持完整無動畫 → 阿蝶提醒「再看一次」→ 不扣進度。",
-        "閒置提示：6 秒無操作顯示「找找葉子集中在頂端的檳榔樹。」"
+        "畫面：四個大土坑（上 2 下 2）+ 下方四顆外觀不同的神祕種子（種子 A–D），種前不標植物名，揭曉後註明。",
+        "文案：標題「種子裡藏著什麼？」、副標「四種神祕種子，種下後才會揭曉。」、阿蝶導引文案。",
+        "操作：點擊「開始種植」關閉教學進入 F04；用過的種子停用並於原位顯示「已種植」。"
       ],
       F04: [
-        "畫面：四個空土坑（上 2 下 2）+ 下方四顆神祕種子（A–D），種前不顯示植物名稱與葉片。",
-        "操作：點擊「開始種植」關閉教學遮罩進入 F05。"
+        "畫面：拖起時放大種子、拖到空坑時土坑亮起；上方顯示「已種植 n／4」（以已關閉卡片且長出小苗的洞數計算）。",
+        "雙操作模式：支援「拖拉種子到空土坑（以中心錨點判定）」與「點種子 → 點空洞」，無種子對錯或位置限制。",
+        "防呆：未命中／洞已滿 → 回原位不消耗，提示「移到空土坑再放開喔！」；未選種子先點洞 → 提示「先選一顆神祕種子，再點空土坑。」",
+        "狀態：命中即占用該洞、停用該種子，立即開啟 F05 植物知識卡；四洞皆長出小苗後顯示「完成種植」按鈕，點擊進入 F06。"
       ],
       F05: [
-        "雙操作模式：支援「拖曳種子放進空洞（以中心錨點判定）」與「點種子 → 點空洞」。",
-        "防呆：拖歪或洞已滿 → 回原位不消耗，提示「移到空土坑再放開喔！」；未選種子先點洞 → 提示先選種子。",
-        "狀態：命中即占用該洞、停用該種子，立即開啟 F06 植物知識卡。"
+        "畫面：置中白底卡，含植物名稱、兩個辨識特徵、園區觀察位置、臺灣原生身分，按鈕「認識了，讓小苗長出來」。",
+        "揭曉順序：種下立即開卡且鎖定背景 → 按卡片按鈕關閉後該洞才長出對應小苗。",
+        "防跳關：四洞種滿但最後一張卡未關閉時不得進完成頁；點已長出小苗可重看知識卡，不重複種植或計數。"
       ],
       F06: [
-        "畫面：置中白底知識卡，背景操作鎖定。",
-        "揭曉順序：種子落洞 → 彈出知識卡 → 點「認識了，讓小苗長出來」關閉卡片 → 該洞長出小苗並更新 n/4。",
-        "防跳關：四洞種滿但最後一張卡未關閉前，不得進入 F07；點擊已長出小苗可重看卡片（不重複計數）。"
-      ],
-      F07: [
-        "進場：依序讀完阿蝶的三段對話，再開啟真相卡。",
-        "畫面：四株小苗完成的土地縮圖 + 「從檳榔園到生態園區」真相卡。",
-        "植物展開區：依 T01–T04 固定排序，同頁展開/收合，不連外部網站，不強制全數展開。",
-        "操作：按「完成任務」才標記 taskCompleted = true 並進入 F08。"
-      ],
-      F08: [
-        "畫面：阿蝶祝賀與任務完成標記。",
-        "操作：點擊「完成關卡・返回主線」結束本關。"
+        "畫面：阿蝶、完成標記、返回主線按鈕。",
+        "文案：「恭喜破關！四顆種子都長出小苗了！」、完成提示「可以解鎖一格蒐集進度」、按鈕「完成關卡・返回主線」。",
+        "操作：點擊「完成關卡・返回主線」後返回 LINE@，觀看破關故事、解鎖本關蒐集進度一格。"
       ]
     };
 
@@ -476,7 +481,8 @@
     // =========================================================================
     // 3. STATE MANAGEMENT & PERSISTENCE (localStorage)
     // =========================================================================
-    const STORAGE_KEY = "dreamforest_stage01_demo_v1";
+    const STORAGE_KEY = "dreamforest_stage01_demo_v2";
+    const VALID_STAGES = new Set(["F01", "F02", "F03", "F04", "F05", "F06"]);
 
     function createInitialState() {
       return {
@@ -491,8 +497,7 @@
         ],
         pendingCardSeedId: null,
         selectedSeedId: null,
-        f04IntroDismissed: false,
-        f07DialogueIndex: 0,
+        f03IntroDismissed: false,
         taskCompleted: false
       };
     }
@@ -504,7 +509,6 @@
     let activeWarningTree = false;
     let batchClearMsg = false;
     let acknowledgedBatch = null;
-    let expandedTruthPlants = { T01: false, T02: false, T03: false, T04: false };
     let viewingExistingCardSeedId = null;
 
     function loadState() {
@@ -513,9 +517,9 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.stage) {
-            const { rewardClaimed, playCount, ...savedState } = parsed;
+            const { rewardClaimed, playCount, f04IntroDismissed, f07DialogueIndex, ...savedState } = parsed;
             state = { ...createInitialState(), ...savedState };
-            if (state.stage === "LINE_MAIN") state.stage = "F08";
+            if (!VALID_STAGES.has(state.stage)) state.stage = "F01";
           }
         }
       } catch (e) {
@@ -544,10 +548,10 @@
     function resetIdleTimer() {
       if (idleTimer) clearTimeout(idleTimer);
       showIdleHint = false;
-      if (state.stage === "F03" && acknowledgedBatch === state.batch && !activeWarningTree && !batchClearMsg) {
+      if (state.stage === "F02" && acknowledgedBatch === state.batch && !activeWarningTree && !batchClearMsg) {
         idleTimer = setTimeout(() => {
           showIdleHint = true;
-          const hintEl = document.getElementById("f03HintText");
+          const hintEl = document.getElementById("f02HintText");
           if (hintEl) {
             hintEl.textContent = "找找葉子集中在頂端的檳榔樹。";
             hintEl.classList.add("text-amber-800", "font-semibold");
@@ -570,15 +574,15 @@
     // =========================================================================
     function goToStage(nextStage) {
       state.stage = nextStage;
-      if (nextStage === "F04" && state.f04IntroDismissed) {
-        state.stage = "F05";
+      if (nextStage === "F03" && state.f03IntroDismissed) {
+        state.stage = "F04";
       }
       saveState();
       render();
     }
 
     function handleCutTree(treeId, type) {
-      if (inputLocked || state.stage !== "F03" || acknowledgedBatch !== state.batch) return;
+      if (inputLocked || state.stage !== "F02" || acknowledgedBatch !== state.batch) return;
       if (state.removedTreeIds.includes(treeId)) return; // Prevent duplicate count
 
       resetIdleTimer();
@@ -635,8 +639,8 @@
               setInputLock(false);
               render();
             } else {
-              state.stage = "F04";
-              state.f04IntroDismissed = false;
+              state.stage = "F03";
+              state.f03IntroDismissed = false;
               saveState();
               setInputLock(false);
               render();
@@ -664,7 +668,7 @@
       hole.sprouted = false;
       state.selectedSeedId = null;
       state.pendingCardSeedId = seedId;
-      state.stage = "F06";
+      state.stage = "F05";
       saveState();
       render();
     }
@@ -676,22 +680,17 @@
         hole.sprouted = true;
       }
       state.pendingCardSeedId = null;
-
-      const sproutedCount = state.holes.filter(h => h.sprouted).length;
-      if (sproutedCount >= 4) {
-        state.f07DialogueIndex = 0;
-        state.stage = "F07";
-      } else {
-        state.stage = "F05";
-      }
+      state.stage = "F04";
       saveState();
       closeModal();
       render();
     }
 
-    function completeTruthCard() {
+    function completePlanting() {
+      const sproutedCount = state.holes.filter(h => h.sprouted).length;
+      if (sproutedCount < 4 || state.pendingCardSeedId) return;
       state.taskCompleted = true;
-      state.stage = "F08";
+      state.stage = "F06";
       saveState();
       render();
     }
@@ -722,12 +721,12 @@
         <div class="p-5 space-y-4">
           <div>
             <p class="text-xs font-bold text-amber-800">給程式人員的訊息</p>
-            <h3 class="mt-1 text-lg font-bold text-stone-800">F03 第 ${state.batch} 批｜滑動砍樹</h3>
+            <h3 class="mt-1 text-lg font-bold text-stone-800">F02 第 ${state.batch} 批｜滑動砍樹</h3>
           </div>
           <p class="text-sm leading-relaxed text-stone-700">
-            正式版希望採用類似切水果遊戲的操作。手指從樹的左側或右側滑過樹幹，就能砍倒檳榔樹。滑過落羽松時，保留樹木並顯示阿蝶的提醒。
+            正式版採用類似切水果遊戲的操作：手指從樹的側邊滑過去，即可將檳榔樹砍掉。滑過落羽松時，保留樹木並顯示阿蝶的提醒。
           </p>
-          <p class="text-xs text-stone-500">本 Demo 可先用「砍樹」按鈕測試流程。</p>
+          <p class="text-xs text-stone-500">本 Demo 支援直接橫向滑過樹木砍樹，也可點擊「砍樹」按鈕測試流程。</p>
           <button id="dismissCutTreeDevHintBtn" type="button" class="touch-btn w-full rounded-xl bg-[var(--forest-700)] text-white font-bold text-sm">
             知道了，開始整理
           </button>
@@ -785,14 +784,8 @@
     }
 
     // =========================================================================
-    // 6. RENDERERS BY STAGE (F01 - F08)
+    // 6. RENDERERS BY STAGE (F01 - F06)
     // =========================================================================
-    const F07_DIALOGUE = [
-      "「成功啦！我們移除了檳榔樹、留下落羽松，還種出了肖楠、茄苳、台灣澤蘭和馬利筋，四種植物都長出小苗了！」",
-      "「有大樹，也有花草，這片土地變得更熱鬧了！謝謝你陪我一起幫新家添上綠意。」",
-      "「聽說築夢森居以前也是一大片檳榔園呢！多虧園區主人種下這麼多植物，才有這麼多蝴蝶住下來！」"
-    ];
-
     function renderDialogueBar(text, subHint = "") {
       return `
         <div class="bg-white border-t border-stone-200 p-3.5 shrink-0 z-10">
@@ -805,20 +798,38 @@
                 <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">阿蝶</span>
               </div>
               <p class="text-[13px] text-stone-800 leading-relaxed font-medium">${text}</p>
-              ${subHint ? `<p id="f03HintText" class="text-[11px] text-stone-500 mt-1">${subHint}</p>` : ""}
+              ${subHint ? `<p id="f02HintText" class="text-[11px] text-stone-500 mt-1">${subHint}</p>` : ""}
             </div>
           </div>
         </div>
       `;
     }
 
+    function showSlashEffect(container, x1, y1, x2, y2) {
+      const rect = container.getBoundingClientRect();
+      const startX = x1 - rect.left;
+      const startY = y1 - rect.top;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const length = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+      const line = document.createElement("div");
+      line.className = "slash-line";
+      line.style.left = `${startX}px`;
+      line.style.top = `${startY}px`;
+      line.style.width = `${length}px`;
+      line.style.transform = `rotate(${angle}deg)`;
+      container.appendChild(line);
+      setTimeout(() => line.remove(), 360);
+    }
+
     function render() {
       const screen = document.getElementById("gameScreen");
       closeModal();
-      if (state.stage !== "F03") acknowledgedBatch = null;
+      if (state.stage !== "F02") acknowledgedBatch = null;
 
       // If reloading while a plant card was pending, reopen it immediately!
-      if (state.stage === "F06" && state.pendingCardSeedId) {
+      if (state.stage === "F05" && state.pendingCardSeedId) {
         renderPlantingScene(screen);
         openPlantCardModal(state.pendingCardSeedId, false);
         updateDevPanel();
@@ -827,52 +838,9 @@
 
       if (state.stage === "F01") {
         screen.innerHTML = `
-          <div class="flex-1 flex flex-col overflow-y-auto thin-scroll fade-enter bg-gradient-to-b from-[#eef5f0] via-[var(--cream-50)] to-[#f6efe8]">
-            <!-- 舊時檳榔林插圖 -->
-            <div class="px-4 pt-4 shrink-0">
-              <div class="relative h-44 rounded-2xl overflow-hidden border border-stone-200 shadow-sm">
-                <img src="${ASSETS.parkImg}" alt="舊時檳榔林插圖" class="w-full h-full object-cover" />
-                <div class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/50 backdrop-blur-[2px] text-[11px] font-semibold tracking-wider text-emerald-100">
-                  關卡 01
-                </div>
-              </div>
-            </div>
-
-            <!-- 以阿蝶對話為主的主視覺區塊 -->
-            <div class="p-4 flex-1 flex flex-col justify-between gap-4">
-              <div class="flex-1 flex flex-col justify-center">
-                <div class="bg-white rounded-3xl border-2 border-amber-200/90 p-5 shadow-md space-y-3.5 relative">
-                  <div class="flex items-center gap-3.5">
-                    <div class="w-20 h-20 rounded-full overflow-hidden border-[3px] border-amber-400 shadow-md shrink-0 bg-amber-50">
-                      <img src="${ASSETS.adieImg}" alt="阿蝶" class="w-full h-full object-cover" />
-                    </div>
-                    <div>
-                      <span class="inline-block text-xs font-bold text-amber-900 bg-amber-100 px-3 py-1 rounded-full">阿蝶</span>
-                      <p class="text-[11px] text-stone-400 mt-1">森林嚮導</p>
-                    </div>
-                  </div>
-                  <div class="bg-amber-50/60 border border-amber-100 rounded-2xl p-4">
-                    <p class="text-[15px] text-stone-800 leading-relaxed font-medium">
-                      「我們蝴蝶需要不同的植物，才能找到食物和生活的地方。幫我清理這片長滿檳榔樹的小土地，再種下新的植物吧！」
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <button id="f01StartBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] active:scale-[0.99] text-white font-bold text-base shadow-md transition">
-                把森林種回來
-              </button>
-            </div>
-          </div>
-        `;
-        document.getElementById("f01StartBtn").addEventListener("click", () => goToStage("F02"));
-      }
-
-      else if (state.stage === "F02") {
-        screen.innerHTML = `
           <div class="flex-1 flex flex-col overflow-y-auto thin-scroll fade-enter">
             <div class="bg-white border-b border-stone-200 px-4 py-3 text-center shrink-0">
-              <h2 class="text-base font-bold text-stone-800">先認識這兩種樹</h2>
+              <h2 class="text-base font-bold text-stone-800">幫阿蝶整理家園</h2>
             </div>
             <div class="p-4 flex-1 grid grid-cols-2 gap-3 items-stretch">
               <div class="bg-white rounded-2xl border-2 border-rose-200 p-3 flex flex-col items-center text-center shadow-sm">
@@ -893,17 +861,17 @@
               </div>
             </div>
             <div class="px-4 pb-3">
-              <button id="f02NextBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow-md transition">
+              <button id="f01NextBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow-md transition">
                 我知道了，開始整理
               </button>
             </div>
-            ${renderDialogueBar("「檳榔樹的葉子集中在頂端，像一把張開的傘。落羽松有分枝的樹冠，這次要讓它留在原地喔！」")}
+            ${renderDialogueBar("「幫我清理檳榔樹，但要留下落羽松喔！檳榔樹的葉子集中在頂端，像一把張開的傘。落羽松有分枝的樹冠，這次要讓它留在原地喔！」")}
           </div>
         `;
-        document.getElementById("f02NextBtn").addEventListener("click", () => goToStage("F03"));
+        document.getElementById("f01NextBtn").addEventListener("click", () => goToStage("F02"));
       }
 
-      else if (state.stage === "F03") {
+      else if (state.stage === "F02") {
         const n = state.removedTreeIds.length;
         const R = 6 - n;
         const pct = Math.round((n / 6) * 100);
@@ -922,12 +890,12 @@
               </div>
               <div class="flex items-center justify-between mt-1.5">
                 <span class="text-[11px] text-stone-400 font-medium">第 ${state.batch} ／ 3 批</span>
-                <span class="text-[11px] text-stone-500">砍完該批 2 棵檳榔即換批</span>
+                <span class="text-[11px] text-stone-500">從樹側邊滑過或點按鈕砍樹</span>
               </div>
             </div>
 
             <!-- Middle Meadow Scene -->
-            <div class="flex-1 relative bg-gradient-to-b from-sky-50 via-emerald-50/60 to-emerald-100/80 flex flex-col justify-end p-3 overflow-hidden">
+            <div id="meadowStage" class="flex-1 relative bg-gradient-to-b from-sky-50 via-emerald-50/60 to-emerald-100/80 flex flex-col justify-end p-3 overflow-hidden select-none touch-none">
               ${batchClearMsg ? `
                 <div class="absolute inset-0 bg-emerald-900/25 backdrop-blur-[1px] z-20 flex items-center justify-center">
                   <div class="bg-white px-6 py-3.5 rounded-2xl shadow-xl border-2 border-emerald-500 text-emerald-900 font-bold text-base sprout-pop">
@@ -949,8 +917,8 @@
                     `;
                   }
                   return `
-                    <div id="tree-slot-${t.treeId}" class="flex flex-col items-center justify-end h-56">
-                      <div class="w-full h-40 flex items-end justify-center px-1">
+                    <div id="tree-slot-${t.treeId}" data-tree-id="${t.treeId}" data-tree-type="${t.type}" class="tree-slot flex flex-col items-center justify-end h-56">
+                      <div class="tree-hitbox w-full h-40 flex items-end justify-center px-1 cursor-crosshair">
                         ${getTreeSVG(t.type)}
                       </div>
                       <button data-tree-id="${t.treeId}" data-tree-type="${t.type}"
@@ -964,8 +932,8 @@
             </div>
 
             ${renderDialogueBar(
-              "「看清楚再點『砍樹』。落羽松要留下，點錯也沒關係，我會提醒你！」",
-              showIdleHint ? "找找葉子集中在頂端的檳榔樹。" : "提示：兩種樹按鈕樣式相同，請從樹冠與樹幹辨識。"
+              "「看清楚再砍樹。落羽松要留下，砍錯也沒關係，我會提醒你！」",
+              showIdleHint ? "找找葉子集中在頂端的檳榔樹。" : "提示：手指從樹側邊滑過即可砍樹（也可點按鈕測試）。"
             )}
           </div>
         `;
@@ -975,13 +943,55 @@
             handleCutTree(btn.dataset.treeId, btn.dataset.treeType);
           });
         });
+
+        // Fruit-ninja style swipe across tree trunk
+        const meadow = document.getElementById("meadowStage");
+        if (meadow) {
+          let swipeStart = null;
+          let swipeTriggered = false;
+
+          meadow.addEventListener("pointerdown", (e) => {
+            if (e.target.closest(".cut-tree-btn")) return;
+            if (inputLocked || acknowledgedBatch !== state.batch || activeWarningTree) return;
+            swipeStart = { x: e.clientX, y: e.clientY };
+            swipeTriggered = false;
+          });
+
+          meadow.addEventListener("pointermove", (e) => {
+            if (!swipeStart || swipeTriggered) return;
+            const dx = e.clientX - swipeStart.x;
+            const dy = e.clientY - swipeStart.y;
+            if (Math.abs(dx) < 28 && Math.hypot(dx, dy) < 36) return;
+
+            const slots = meadow.querySelectorAll(".tree-slot");
+            for (const slot of slots) {
+              const hitbox = slot.querySelector(".tree-hitbox");
+              if (!hitbox) continue;
+              const r = hitbox.getBoundingClientRect();
+              const midY = (swipeStart.y + e.clientY) / 2;
+              const minX = Math.min(swipeStart.x, e.clientX);
+              const maxX = Math.max(swipeStart.x, e.clientX);
+              if (midY >= r.top && midY <= r.bottom && maxX >= r.left + 12 && minX <= r.right - 12) {
+                swipeTriggered = true;
+                showSlashEffect(meadow, swipeStart.x, swipeStart.y, e.clientX, e.clientY);
+                handleCutTree(slot.dataset.treeId, slot.dataset.treeType);
+                break;
+              }
+            }
+          });
+
+          const endSwipe = () => { swipeStart = null; swipeTriggered = false; };
+          meadow.addEventListener("pointerup", endSwipe);
+          meadow.addEventListener("pointercancel", endSwipe);
+        }
+
         resetIdleTimer();
         if (acknowledgedBatch !== state.batch) openCutTreeDevHint();
       }
 
-      else if (state.stage === "F04" || state.stage === "F05") {
+      else if (state.stage === "F03" || state.stage === "F04") {
         renderPlantingScene(screen);
-        if (state.stage === "F04" && !state.f04IntroDismissed) {
+        if (state.stage === "F03" && !state.f03IntroDismissed) {
           renderModal(`
             <div class="p-5 text-center space-y-4">
               <div class="w-16 h-16 mx-auto rounded-full overflow-hidden border-2 border-amber-400 shadow">
@@ -994,14 +1004,14 @@
                   阿蝶：「土地整理好了！這裡有四顆不一樣的種子。把它們種進空土坑，看看會長出什麼植物吧！每一顆都可以種喔。」
                 </p>
               </div>
-              <button id="f04StartPlantBtn" class="touch-btn w-full rounded-xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow">
+              <button id="f03StartPlantBtn" class="touch-btn w-full rounded-xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow">
                 開始種植
               </button>
             </div>
           `);
-          document.getElementById("f04StartPlantBtn").addEventListener("click", () => {
-            state.f04IntroDismissed = true;
-            state.stage = "F05";
+          document.getElementById("f03StartPlantBtn").addEventListener("click", () => {
+            state.f03IntroDismissed = true;
+            state.stage = "F04";
             saveState();
             closeModal();
             render();
@@ -1009,132 +1019,51 @@
         }
       }
 
-      else if (state.stage === "F07" && state.f07DialogueIndex < F07_DIALOGUE.length) {
-        const index = state.f07DialogueIndex;
-        screen.innerHTML = `
-          <div class="flex-1 flex flex-col justify-center bg-emerald-50">
-            ${renderDialogueBar(F07_DIALOGUE[index])}
-            <div class="px-4 py-3">
-              <button id="f07DialogueNext" class="touch-btn w-full rounded-xl bg-[var(--forest-700)] text-white font-bold">
-                ${index === F07_DIALOGUE.length - 1 ? "查看真相卡" : "下一句"}
-              </button>
-            </div>
-          </div>`;
-        document.getElementById("f07DialogueNext").addEventListener("click", () => {
-          state.f07DialogueIndex++;
-          saveState();
-          render();
-        });
-      }
-
-      else if (state.stage === "F07") {
-        screen.innerHTML = `
-          <div class="flex-1 flex flex-col overflow-y-auto thin-scroll fade-enter">
-            <!-- Completed Plot Summary Banner -->
-            <div class="bg-gradient-to-b from-emerald-50 to-white px-4 pt-4 pb-3 border-b border-stone-200">
-              <span class="text-[11px] font-bold text-emerald-700">你種下的不只是植物</span>
-              <h2 class="text-lg font-bold text-stone-800 mt-0.5">土地換了模樣，故事也繼續生長。</h2>
-              <div class="grid grid-cols-4 gap-2 mt-3 bg-emerald-100/60 p-2.5 rounded-xl border border-emerald-200">
-                ${state.holes.map(h => {
-                  const s = SEEDS.find(item => item.seedId === h.seedId) || SEEDS[h.holeId];
-                  return `
-                    <div class="flex flex-col items-center bg-white/90 rounded-lg p-1.5 shadow-sm">
-                      ${getPlantSVG(s.seedId, "w-10 h-10")}
-                      <span class="text-[10px] font-bold text-stone-700 mt-0.5 truncate w-full text-center">${s.name}</span>
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-            </div>
-
-            <!-- Truth Card Content -->
-            <div class="p-4 space-y-4">
-              <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-2">
-                <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">真相卡</span>
-                <h3 class="text-base font-bold text-stone-800">從檳榔園到生態園區</h3>
-                <div class="rounded-xl overflow-hidden border border-stone-200 aspect-video">
-                  <img src="${ASSETS.parkImg}" alt="築夢森居園區實景" class="w-full h-full object-cover" />
-                </div>
-                <p class="text-xs text-stone-700 leading-relaxed">
-                  築夢森居原本有 4,000 多棵檳榔樹，園區主人逐步移除檳榔樹，改種落羽松和 300 多種原生植物。樹的種類變多，動物才回來。原生植物、蜜源植物與食草，為不同蝴蝶提供食物及生活空間，吸引牠們在這裡停留與繁衍。阿蝶說，剛剛我們種下的肖楠、茄苳、澤蘭與馬利筋，會發現：森林不只有大樹，也需要花草和不同生物一起生活。
-                </p>
-              </div>
-
-              <!-- T01-T04 Fixed Order Expandable Cards -->
-              <div class="space-y-2">
-                <div class="text-xs font-bold text-stone-600 px-1">認識本次種下的四種植物（點選展開）</div>
-                ${SEEDS.map(s => {
-                  const isOpen = expandedTruthPlants[s.plantId];
-                  return `
-                    <div class="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm">
-                      <button data-plant-id="${s.plantId}" class="truth-toggle-btn touch-btn w-full px-3.5 py-2.5 flex items-center justify-between text-left hover:bg-stone-50">
-                        <div class="flex items-center gap-2.5">
-                          ${getPlantSVG(s.seedId, "w-8 h-8")}
-                          <div>
-                            <div class="text-xs font-bold text-stone-800">${s.plantId} ${s.name}</div>
-                            <div class="text-[10px] text-stone-500">臺灣原生植物：${s.nativeStatus}</div>
-                          </div>
-                        </div>
-                        <span class="text-xs font-bold text-emerald-700">${isOpen ? "▲ 收合" : "▼ 展開"}</span>
-                      </button>
-                      ${isOpen ? `
-                        <div class="px-3.5 pb-3.5 pt-2 border-t border-stone-100 bg-stone-50/70 text-xs space-y-2 text-stone-700 leading-relaxed">
-                          <div><span class="font-bold text-stone-800">園區觀察位置：</span>${s.location}</div>
-                          <div><span class="font-bold text-stone-800">辨識線索：</span>${s.clues.join("／")}</div>
-                          <p class="pt-1 border-t border-stone-200/70">${s.detailText}</p>
-                        </div>
-                      ` : ""}
-                    </div>
-                  `;
-                }).join("")}
-              </div>
-
-              <button id="f07DoneBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow-md transition">
-                完成任務
-              </button>
-            </div>
-          </div>
-        `;
-        screen.querySelectorAll(".truth-toggle-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const pid = btn.dataset.plantId;
-            expandedTruthPlants[pid] = !expandedTruthPlants[pid];
-            render();
-          });
-        });
-        document.getElementById("f07DoneBtn").addEventListener("click", completeTruthCard);
-      }
-
-      else if (state.stage === "F08") {
+      else if (state.stage === "F06") {
         screen.innerHTML = `
           <div class="flex-1 flex flex-col justify-between p-5 bg-gradient-to-b from-emerald-50 to-[var(--cream-50)] overflow-y-auto thin-scroll fade-enter">
-            <div class="text-center space-y-4 mt-4">
+            <div class="text-center space-y-4 mt-3">
               <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                <span>✓</span> 任務達成
+                <span>✓</span> 任務完成
               </div>
               <div class="w-24 h-24 mx-auto rounded-full overflow-hidden border-4 border-amber-400 shadow-lg bg-white">
                 <img src="${ASSETS.adieImg}" alt="阿蝶" class="w-full h-full object-cover" />
               </div>
-              <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm text-left">
-                <span class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">阿蝶</span>
-                <p class="text-sm text-stone-800 leading-relaxed mt-2">
-                  「四顆種子都長出小苗了！謝謝你幫這片土地添上新的綠意。收起手機，從草原望向遠處，找找剛剛認識的落羽松吧！」
-                </p>
+              <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm text-center space-y-2">
+                <span class="inline-block text-xs font-bold text-amber-800 bg-amber-100 px-2.5 py-0.5 rounded-full">阿蝶</span>
+                <h2 class="text-base font-bold text-stone-800">恭喜破關！四顆種子都長出小苗了！</h2>
+                <div class="grid grid-cols-4 gap-2 pt-2">
+                  ${state.holes.map(h => {
+                    const s = SEEDS.find(item => item.seedId === h.seedId) || SEEDS[h.holeId];
+                    return `
+                      <div class="flex flex-col items-center bg-emerald-50/70 rounded-xl p-1.5 border border-emerald-100">
+                        ${getPlantSVG(s.seedId, "w-10 h-10")}
+                        <span class="text-[10px] font-bold text-emerald-900 mt-0.5 truncate w-full text-center">${s.name}</span>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+              <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
+                <span>🔓</span> 可以解鎖一格蒐集進度
               </div>
             </div>
 
-            <button id="f08ReturnBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow-md mt-6 transition">
-              完成關卡・返回主線
-            </button>
+            <div class="mt-6 space-y-2">
+              <button id="f06ReturnBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow-md transition">
+                完成關卡・返回主線
+              </button>
+              <p class="text-[11px] text-center text-stone-400">返回 LINE@ 觀看破關故事並解鎖本關蒐集進度一格</p>
+            </div>
           </div>
         `;
-        document.getElementById("f08ReturnBtn").addEventListener("click", () => {
+        document.getElementById("f06ReturnBtn").addEventListener("click", () => {
           state.taskCompleted = true;
           saveState();
           if (window.liff?.isInClient?.()) {
             window.liff.closeWindow();
           } else {
-            showToast("關卡已完成，可關閉此頁返回主線。");
+            showToast("關卡已完成！返回 LINE@ 觀看破關故事並解鎖一格蒐集進度。");
           }
         });
       }
@@ -1143,11 +1072,12 @@
     }
 
     // =========================================================================
-    // 7. F04/F05 PLANTING SCENE + POINTER DRAG & DROP + TAP-TAP
+    // 7. F03/F04 PLANTING SCENE + POINTER DRAG & DROP + TAP-TAP
     // =========================================================================
     function renderPlantingScene(screen) {
       const sproutedCount = state.holes.filter(h => h.sprouted).length;
       const usedSeedIds = state.holes.map(h => h.seedId).filter(Boolean);
+      const allSprouted = sproutedCount >= 4 && !state.pendingCardSeedId;
 
       screen.innerHTML = `
         <div class="flex-1 flex flex-col overflow-hidden fade-enter">
@@ -1160,7 +1090,7 @@
             <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
               <div class="h-full bg-emerald-600 transition-all duration-300" style="width: ${(sproutedCount / 4) * 100}%"></div>
             </div>
-            <p class="text-[11px] text-stone-500 mt-1.5">拖種子到空土坑，或點種子再點土坑。</p>
+            <p class="text-[11px] text-stone-500 mt-1.5">${allSprouted ? "四顆種子都長出小苗了！可點小苗重看知識卡，或點擊下方完成種植。" : "拖拉種子到空土坑，或點種子再點土坑。"}</p>
           </div>
 
           <!-- Middle 2x2 Soil Holes -->
@@ -1189,32 +1119,44 @@
             </div>
           </div>
 
-          <!-- Bottom Seed Tray (A-D) -->
-          <div class="bg-white border-t border-stone-200 p-3 shrink-0">
-            <div class="grid grid-cols-4 gap-2">
-              ${SEEDS.map(s => {
-                const isUsed = usedSeedIds.includes(s.seedId);
-                const isSelected = state.selectedSeedId === s.seedId;
-                if (isUsed) {
+          <!-- Bottom Seed Tray (A-D) or Complete Planting CTA -->
+          <div class="bg-white border-t border-stone-200 p-3 shrink-0 space-y-2.5">
+            ${allSprouted ? `
+              <button id="completePlantingBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] active:scale-[0.99] text-white font-bold text-sm shadow-md transition sprout-pop">
+                完成種植
+              </button>
+            ` : `
+              <div class="grid grid-cols-4 gap-2">
+                ${SEEDS.map(s => {
+                  const isUsed = usedSeedIds.includes(s.seedId);
+                  const isSelected = state.selectedSeedId === s.seedId;
+                  if (isUsed) {
+                    return `
+                      <div class="h-24 rounded-xl bg-stone-100 border border-stone-200 flex flex-col items-center justify-center opacity-55">
+                        <span class="text-xs font-bold text-stone-400">${s.mysteryLabel}</span>
+                        <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded mt-1">已種植</span>
+                      </div>
+                    `;
+                  }
                   return `
-                    <div class="h-24 rounded-xl bg-stone-100 border border-stone-200 flex flex-col items-center justify-center opacity-55">
-                      <span class="text-xs font-bold text-stone-400">${s.mysteryLabel}</span>
-                      <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded mt-1">已種植</span>
-                    </div>
+                    <button data-seed-id="${s.seedId}"
+                      class="seed-item-btn touch-btn h-24 rounded-xl border-2 ${isSelected ? "border-emerald-600 bg-emerald-50 ring-2 ring-emerald-300" : "border-stone-200 bg-[var(--cream-50)] hover:border-emerald-400"} flex flex-col items-center justify-center p-1.5 cursor-grab active:cursor-grabbing select-none transition">
+                      ${getSeedSVG(s.seedId, "w-11 h-11 pointer-events-none")}
+                      <span class="text-xs font-bold text-stone-800 mt-1 pointer-events-none">${s.mysteryLabel}</span>
+                    </button>
                   `;
-                }
-                return `
-                  <button data-seed-id="${s.seedId}"
-                    class="seed-item-btn touch-btn h-24 rounded-xl border-2 ${isSelected ? "border-emerald-600 bg-emerald-50 ring-2 ring-emerald-300" : "border-stone-200 bg-[var(--cream-50)] hover:border-emerald-400"} flex flex-col items-center justify-center p-1.5 cursor-grab active:cursor-grabbing select-none transition">
-                    ${getSeedSVG(s.seedId, "w-11 h-11 pointer-events-none")}
-                    <span class="text-xs font-bold text-stone-800 mt-1 pointer-events-none">${s.mysteryLabel}</span>
-                  </button>
-                `;
-              }).join("")}
-            </div>
+                }).join("")}
+              </div>
+            `}
           </div>
         </div>
       `;
+
+      // Complete planting button when all 4 holes have sprouted
+      const completeBtn = document.getElementById("completePlantingBtn");
+      if (completeBtn) {
+        completeBtn.addEventListener("click", completePlanting);
+      }
 
       // Click handlers for sprouted holes (re-view card without counting)
       screen.querySelectorAll(".sprout-hole-btn").forEach(btn => {
@@ -1239,7 +1181,7 @@
       // Pointer drag & tap handlers for seeds
       screen.querySelectorAll(".seed-item-btn").forEach(btn => {
         btn.addEventListener("pointerdown", (e) => {
-          if (state.pendingCardSeedId || state.stage !== "F05") return;
+          if (state.pendingCardSeedId || state.stage !== "F04") return;
           const seedId = btn.dataset.seedId;
           const startX = e.clientX;
           const startY = e.clientY;
@@ -1372,29 +1314,28 @@
 
     function jumpToStageForDev(target) {
       state.pendingCardSeedId = null;
-      if (target === "F01" || target === "F02") {
-        state.stage = target;
-      } else if (target === "F03") {
+      if (target === "F01") {
+        state.stage = "F01";
+      } else if (target === "F02") {
         acknowledgedBatch = null;
-        state.stage = "F03";
+        state.stage = "F02";
         state.batch = 1;
         state.removedTreeIds = [];
+      } else if (target === "F03") {
+        state.stage = "F03";
+        state.f03IntroDismissed = false;
+        state.removedTreeIds = ["B1_L", "B1_R", "B2_M", "B2_R", "B3_L", "B3_M"];
+        state.batch = 3;
+        state.holes = [0,1,2,3].map(i => ({ holeId: i, seedId: null, sprouted: false }));
       } else if (target === "F04") {
         state.stage = "F04";
-        state.f04IntroDismissed = false;
-        state.removedTreeIds = ["B1_L", "B1_M", "B1_R", "B2_L", "B2_M", "B2_R", "B3_L", "B3_M", "B3_R"].filter(id => !id.endsWith("M") || id === "B2_M" || id === "B3_M");
+        state.f03IntroDismissed = true;
         state.removedTreeIds = ["B1_L", "B1_R", "B2_M", "B2_R", "B3_L", "B3_M"];
         state.batch = 3;
         state.holes = [0,1,2,3].map(i => ({ holeId: i, seedId: null, sprouted: false }));
       } else if (target === "F05") {
         state.stage = "F05";
-        state.f04IntroDismissed = true;
-        state.removedTreeIds = ["B1_L", "B1_R", "B2_M", "B2_R", "B3_L", "B3_M"];
-        state.batch = 3;
-        state.holes = [0,1,2,3].map(i => ({ holeId: i, seedId: null, sprouted: false }));
-      } else if (target === "F06") {
-        state.stage = "F05";
-        state.f04IntroDismissed = true;
+        state.f03IntroDismissed = true;
         state.holes = [
           { holeId: 0, seedId: "A", sprouted: false },
           { holeId: 1, seedId: null, sprouted: false },
@@ -1402,19 +1343,9 @@
           { holeId: 3, seedId: null, sprouted: false }
         ];
         state.pendingCardSeedId = "A";
+      } else if (target === "F06") {
         state.stage = "F06";
-      } else if (target === "F07") {
-        state.f07DialogueIndex = 0;
-        state.stage = "F07";
-        state.f04IntroDismissed = true;
-        state.holes = [
-          { holeId: 0, seedId: "A", sprouted: true },
-          { holeId: 1, seedId: "B", sprouted: true },
-          { holeId: 2, seedId: "C", sprouted: true },
-          { holeId: 3, seedId: "D", sprouted: true }
-        ];
-      } else if (target === "F08") {
-        state.stage = "F08";
+        state.f03IntroDismissed = true;
         state.taskCompleted = true;
         state.holes = [
           { holeId: 0, seedId: "A", sprouted: true },
@@ -1444,7 +1375,7 @@
 
     document.getElementById("devJumpBatch2Btn").addEventListener("click", () => {
       acknowledgedBatch = null;
-      state.stage = "F03";
+      state.stage = "F02";
       state.batch = 2;
       state.removedTreeIds = ["B1_L", "B1_R"];
       saveState();
@@ -1453,7 +1384,7 @@
 
     document.getElementById("devJumpBatch3Btn").addEventListener("click", () => {
       acknowledgedBatch = null;
-      state.stage = "F03";
+      state.stage = "F02";
       state.batch = 3;
       state.removedTreeIds = ["B1_L", "B1_R", "B2_M", "B2_R"];
       saveState();

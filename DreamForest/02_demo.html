@@ -157,7 +157,7 @@
           <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">關卡流程節點 (點擊跳轉)</h2>
           <span id="devCurrentStageLabel" class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">目前：S01</span>
         </div>
-        <div id="flowButtons" class="grid grid-cols-3 gap-2"></div>
+        <div id="flowButtons" class="grid grid-cols-2 gap-2"></div>
       </section>
 
       <!-- Current Stage Spec & Acceptance Rules -->
@@ -172,8 +172,8 @@
       <section class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
         <h2 class="text-xs font-bold text-slate-700">異常與邊界條件測試開關</h2>
         <div class="flex flex-wrap gap-2 pt-1">
-          <button id="devJumpS03HalfBtn" class="px-2.5 py-1.5 text-[11px] font-medium rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">
-            跳至 S03 已補 2/4
+          <button id="devJumpS01HalfBtn" class="px-2.5 py-1.5 text-[11px] font-medium rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">
+            跳至 S01 已補 2/4
           </button>
           <button id="devTriggerIdleBtn" class="px-2.5 py-1.5 text-[11px] font-medium rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700">
             立即觸發 15s 閒置提示
@@ -191,6 +191,15 @@
           <span id="lockIndicator" class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-600">inputLocked: false</span>
         </div>
         <pre id="stateJsonBox" class="bg-slate-900 text-emerald-300 text-[11px] font-mono p-3.5 rounded-xl overflow-x-auto leading-relaxed"></pre>
+      </section>
+
+      <!-- Onsite Signboard Reference -->
+      <section class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-xs space-y-1.5">
+        <div class="font-bold text-emerald-900">📌 現場知識牌文案參考</div>
+        <p class="font-bold text-stone-800">標題：「蜘蛛絲，有黏也有不黏！」</p>
+        <p class="text-stone-700 leading-relaxed">正文：「人面蜘蛛的網上，不黏的支撐絲撐起網面，黏黏的捕捉絲幫忙抓小蟲。不是每條蜘蛛絲都會黏，不同蜘蛛的網也不一定一樣喔！」</p>
+        <p class="text-emerald-800 font-semibold">互動提示：「掃描QRcode和阿蝶一起補好網！」</p>
+        <p class="text-[11px] text-stone-500">配置：蜘蛛玩偶 1 隻；知識牌與入口 QR Code 置於同一視線範圍。現場裝飾網只營造情境，無須對照螢幕網形。</p>
       </section>
     </div>
   </aside>
@@ -250,49 +259,34 @@
     ];
 
     const STAGE_LIST = [
-      { id: "S01", label: "S01 現場入口" },
-      { id: "S02", label: "S02 五色鳥撞破網" },
-      { id: "S03", label: "S03 選蜘蛛絲補網" },
-      { id: "S04", label: "S04 補網完成" },
-      { id: "S05", label: "S05 清出直線路徑" },
-      { id: "S06", label: "S06 文字真相卡" },
-      { id: "S07", label: "S07 回到現場" }
+      { id: "S01", label: "S01 選蜘蛛絲補網" },
+      { id: "S02", label: "S02 補網完成" },
+      { id: "S03", label: "S03 幫蜘蛛清出路" },
+      { id: "S04", label: "S04 回到主線" }
     ];
 
     const STAGE_SPECS = {
       S01: [
-        "畫面：標題「幫蜘蛛補好網」、阿蝶、人面蜘蛛網照片。",
-        "文案：貓咪邀阿蝶認識織網高手，發現蛛網破了。",
-        "操作：點擊「幫蜘蛛補好網」(≥48×48px) 進入 S02。"
+        "畫面：四個大缺口為虛線，當前缺口突出、其他網線降低對比；下方放「不黏線」（支撐線圖示）與「黏線」（黏珠圖示）。",
+        "文案：標題「選對絲，補好網！」；阿蝶「蜘蛛網被五色鳥撞破了，快補起來吧！」。",
+        "首次教學彈窗：首次進入自動彈出，背景變暗暫停操作，循環播放拖曳補網動畫，點「知道了，開始補網！」關閉。",
+        "判定：依序補完 R1（不黏線）→ C1（黏線）→ R2（不黏線）→ C2（黏線），四處皆補好進入 S02；答錯不留錯線並彈出阿蝶提示。"
       ],
       S02: [
-        "畫面：五色鳥飛過碰破蛛網右下區域（四處藍虛線缺口），阿蝶躲在左側樹幹後看見。",
-        "文案：阿蝶說明網破了，不敢靠近，請玩家選對蜘蛛絲補洞。",
-        "操作：點「我知道了，開始補網」進入 S03。"
+        "畫面：完整蛛網；蜘蛛在網中央，阿蝶停在遠處；蒼蠅從畫面外飛入，約 1.4 秒後停在右側捕捉絲上。",
+        "文案：阿蝶「補好了！有小蟲黏住了！幫蜘蛛清出一條路吧！」",
+        "操作：點「我知道了，開始清路」進入 S03。"
       ],
       S03: [
-        "補網規則：四個固定缺口依序突出（R1→C1→R2→C2），按住蜘蛛絲，拖到發亮的缺口再放開。",
-        "防呆與回饋：未選線提示「先選一種蜘蛛絲吧！」；答錯彈出對應提示，不留錯線、不扣進度。",
-        "狀態與閒置：答對先寫入 localStorage 再顯示補線；閒置 15 秒顯示一句提示。"
+        "畫面：蜘蛛與獵物間為固定直線淡色虛線；路上 3 個擋路物（落葉、水滴、花瓣）與路外 3 個雜物，不另放選路按鈕、工具列或教學彈窗。",
+        "文案：標題「幫蜘蛛清出一條路！」、操作提示「點掉路上擋住的東西。」、剩餘提示「還有 n 個擋路」。",
+        "判定：可任意順序點掉（≥48×48px，0.3 秒淡出，先存紀錄防重複計數）；路外物可清除但不扣分、不計入剩餘數。",
+        "完成：最後一個擋路物消失後顯示「路通了！」與「揭開真相」按鈕，點擊進入 S04 並將蜘蛛切換至獵物旁。"
       ],
       S04: [
-        "畫面：完整蛛網短暫亮起約 1.5 秒，人面蜘蛛在網心，蒼蠅飛入停在右側捕捉絲上。",
-        "文案：阿蝶：「補好了！有小蟲黏住了！幫蜘蛛清出一條路吧！」",
-        "操作：點「我知道了，開始清路」進入 S05。"
-      ],
-      S05: [
-        "清路規則：蜘蛛與蒼蠅間為固定直線虛線，路上 3 物（落葉、水滴、花瓣）與路外 3 物皆可點掉（0.3 秒淡出）。",
-        "計數規則：「還有 n 個擋路」僅計算路上 3 物；點路外物不扣分、不提示錯誤。",
-        "狀態與完成：每次清除立即儲存；路上 3 物全清後顯示「路通了！」與「揭開真相」按鈕。"
-      ],
-      S06: [
-        "進場：阿蝶先回顧補網與清路成果，再帶出兩種蜘蛛絲的分工。",
-        "畫面：蜘蛛直接切換至獵物旁的靜態完成位置，接續「蜘蛛網不是每條線都會黏」圖文真相卡。",
-        "內容：置入人面蜘蛛實景照片、支撐絲與捕捉絲分工說明及園區觀察提醒。",
-        "操作：點擊「完成任務」標記本關完成並進入 S07。"
-      ],
-      S07: [
-        "畫面：阿蝶送上任務完成提醒，點「完成關卡・返回主線」結束本關。"
+        "畫面：蜘蛛切換至獵物旁完成位置、阿蝶停在花叢、完成標記與返回主線按鈕。",
+        "文案：「恭喜破關！幫人面蜘蛛補好蜘蛛網、抓到獵物！」、完成提示「可以解鎖一格蒐集進度」、按鈕「完成關卡・返回主線」。",
+        "操作：點擊按鈕返回 LINE@ 主線，重玩不重複給獎。"
       ]
     };
 
@@ -343,13 +337,13 @@
     // =========================================================================
     // 3. STATE MANAGEMENT & PERSISTENCE (localStorage)
     // =========================================================================
-    const STORAGE_KEY = "dreamforest_stage02_spider_demo_v1";
+    const STORAGE_KEY = "dreamforest_stage02_spider_demo_v2";
+    const VALID_STAGES = new Set(["S01", "S02", "S03", "S04"]);
 
     function createInitialState(preserveReward = false, rewardVal = false, prevPlayCount = 0) {
       return {
         stage: "S01",
         tutorialSeen: false,
-        s06Line: 0,
         repairedGaps: [],       // e.g. ["R1", "C1"]
         selectedThread: null,   // "dry" | "sticky" | null
         clearedDebrisIds: [],   // e.g. ["leaf_01", "drop_02"]
@@ -361,7 +355,7 @@
 
     let state = createInitialState();
     let inputLocked = false;
-    let s04GlowActive = false;
+    let s02GlowActive = false;
     let fadingDebrisIds = new Set();
     let modalOpen = false;
     let idleTimerId = null;
@@ -372,8 +366,9 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.stage) {
-            state = { ...createInitialState(), ...parsed };
-            if (state.stage === "LINE_MAIN") state.stage = "S07";
+            const { s06Line, ...savedState } = parsed;
+            state = { ...createInitialState(), ...savedState };
+            if (!VALID_STAGES.has(state.stage)) state.stage = "S01";
             return;
           }
         }
@@ -408,11 +403,11 @@
     }
 
     // =========================================================================
-    // 4. IDLE HINT TIMER (15s on interactive screens S03 & S05)
+    // 4. IDLE HINT TIMER (15s on interactive screens S01 & S03)
     // =========================================================================
     function resetIdleTimer() {
       clearTimeout(idleTimerId);
-      const isInteractive = state.stage === "S03" || state.stage === "S05";
+      const isInteractive = state.stage === "S01" || state.stage === "S03";
       if (!isInteractive || modalOpen || inputLocked || document.hidden) return;
       idleTimerId = setTimeout(() => {
         triggerIdleHint();
@@ -421,12 +416,12 @@
 
     function triggerIdleHint() {
       if (modalOpen || inputLocked || document.hidden) return;
-      if (state.stage === "S03") {
+      if (state.stage === "S01") {
         const curGap = getCurrentGap();
         if (curGap) {
           showToast(`提示：把「${curGap.type === "dry" ? "不黏線" : "黏線"}」拖到發亮缺口`, 3200);
         }
-      } else if (state.stage === "S05") {
+      } else if (state.stage === "S03") {
         const rem = getRemainingOnPathCount();
         if (rem > 0) {
           showToast("提示：點掉虛線路徑上的落葉、水滴或花瓣", 3200);
@@ -773,127 +768,42 @@
     }
 
     // =========================================================================
-    // 7. STAGE RENDERERS (S01 - S07 + LINE_MAIN)
+    // 7. STAGE RENDERERS (S01 - S04)
     // =========================================================================
     function render() {
       if (modalOpen) closeModal();
       const screen = document.getElementById("gameScreen");
 
       if (state.stage === "S01") {
-        screen.innerHTML = `
-          <div class="flex-1 flex flex-col bg-stone-50 overflow-y-auto thin-scroll fade-enter">
-            <div class="relative h-52 w-full shrink-0 overflow-hidden">
-              <img src="${ASSETS.spiderPhotoImg}" alt="人面蜘蛛與蛛網" class="w-full h-full object-cover" />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
-              <img src="${ASSETS.adieImg}" alt="阿蝶" class="absolute bottom-4 right-4 w-12 h-12 rounded-full border-2 border-amber-400 object-cover" />
-              <div class="absolute bottom-3.5 left-4 right-4 text-white">
-                <span class="text-[11px] font-semibold tracking-widest uppercase text-emerald-200">關卡 02</span>
-                <h1 class="text-2xl font-bold tracking-tight">幫蜘蛛補好網</h1>
-              </div>
-            </div>
-
-            <div class="flex-1 flex flex-col justify-between p-4 gap-4">
-              <div class="space-y-3">
-                <div class="flex items-start gap-3 bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-                  <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-amber-400 shrink-0 shadow-sm flex items-center justify-center bg-amber-50"><span class="text-3xl" aria-hidden="true">🐱</span></div>
-                  <div class="space-y-1">
-                    <div class="text-xs font-bold text-emerald-800">貓咪</div>
-                    <p class="text-sm text-stone-700 leading-relaxed">「阿蝶，走！我帶你認識一位織網高手！咦？牠的網怎麼破了？」</p>
-                  </div>
-                </div>
-              </div>
-
-              <button id="s01StartBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-base shadow-md transition">
-                幫蜘蛛補好網
-              </button>
-            </div>
-          </div>
-        `;
-        document.getElementById("s01StartBtn").addEventListener("click", () => {
-          playSfx("select");
-          state.stage = "S02";
-          saveState();
-          render();
-        });
-      }
-
-      else if (state.stage === "S02") {
-        screen.innerHTML = `
-          <div class="flex-1 flex flex-col justify-between p-4 overflow-y-auto thin-scroll fade-enter">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">事件發生</span>
-                <span class="text-xs text-stone-400 font-medium">S02 五色鳥撞破網</span>
-              </div>
-
-              <div class="relative w-full aspect-[6/5] rounded-2xl overflow-hidden border border-stone-200 shadow-sm bg-sky-50">
-                ${buildWebBaseSVG({ showGaps: true, repaired: [], showBarbet: true })}
-                <!-- Adie hiding behind left tree trunk -->
-                <div class="absolute bottom-2 left-2 flex items-center gap-1.5 bg-white/90 backdrop-blur-sm px-2 py-1 rounded-full border border-stone-200 shadow-sm">
-                  <img src="${ASSETS.adieImg}" alt="阿蝶" class="w-7 h-7 rounded-full object-cover border border-amber-400" />
-                  <span class="text-[11px] font-bold text-stone-700">阿蝶躲在左側樹幹後</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="space-y-3 pt-3">
-                <div class="flex items-start gap-3 bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-                  <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-amber-400 shrink-0 shadow-sm flex items-center justify-center bg-amber-50"><img src="${ASSETS.adieImg}" alt="" class="w-full h-full object-cover" /></div>
-                  <div class="space-y-1">
-                    <div class="text-xs font-bold text-amber-700">阿蝶</div>
-                    <p class="text-sm text-stone-700 leading-relaxed">「啊！剛剛那隻五色鳥飛過來，不小心撞到網了！你看，破了四個洞！」</p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3 bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-                  <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-amber-400 shrink-0 shadow-sm flex items-center justify-center bg-amber-50"><span class="text-3xl" aria-hidden="true">🐱</span></div>
-                  <div class="space-y-1">
-                    <div class="text-xs font-bold text-emerald-800">貓咪</div>
-                    <p class="text-sm text-stone-700 leading-relaxed">「住在網上的鄰居就是人面蜘蛛。要幫牠補網，得先分清楚哪種絲會黏、哪種不會喔！」</p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3 bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-                  <div class="w-12 h-12 rounded-full overflow-hidden border-2 border-amber-400 shrink-0 shadow-sm flex items-center justify-center bg-amber-50"><img src="${ASSETS.adieImg}" alt="" class="w-full h-full object-cover" /></div>
-                  <div class="space-y-1">
-                    <div class="text-xs font-bold text-amber-700">阿蝶</div>
-                    <p class="text-sm text-stone-700 leading-relaxed">「我怕翅膀被黏住……你陪我一起選對蜘蛛絲，補好這四個洞，好嗎？」</p>
-                  </div>
-                </div>
-              <button id="s02NextBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow-md transition">
-                我知道了，開始補網
-              </button>
-            </div>
-          </div>
-        `;
-        document.getElementById("s02NextBtn").addEventListener("click", () => {
-          playSfx("select");
-          state.stage = "S03";
-          saveState();
-          render();
-        });
-      }
-
-      else if (state.stage === "S03") {
         const repairedCount = state.repairedGaps.length;
         const pct = Math.round((repairedCount / 4) * 100);
         const curGap = getCurrentGap();
-        const showFirstTeach = repairedCount === 0;
 
         screen.innerHTML = `
           <div class="flex-1 flex flex-col justify-between p-3.5 overflow-y-auto thin-scroll fade-enter">
-            <!-- Top Progress -->
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between">
-                <h2 class="text-sm font-bold text-stone-800">選對絲，補好網！</h2>
-                <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
-                  已補好 ${repairedCount}／4
-                </span>
+            <!-- Top Progress & Adie Prompt -->
+            <div class="space-y-2">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-sm font-bold text-stone-800">選對絲，補好網！</h2>
+                  <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                    已補好 ${repairedCount}／4
+                  </span>
+                </div>
+                <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-600 transition-all duration-300" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-stone-600 font-medium">按住蜘蛛絲，拖到破洞再放開！</span>
+                  ${curGap ? `<span class="text-blue-700 font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">${curGap.hint}</span>` : ""}
+                </div>
               </div>
-              <div class="w-full h-2 bg-stone-200 rounded-full overflow-hidden">
-                <div class="h-full bg-emerald-600 transition-all duration-300" style="width: ${pct}%"></div>
-              </div>
-              <div class="flex items-center justify-between text-xs">
-                <span class="text-stone-600 font-medium">按住蜘蛛絲，拖到破洞再放開！</span>
-                ${curGap ? `<span class="text-blue-700 font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200">${curGap.hint}</span>` : ""}
+
+              <div class="flex items-center gap-2.5 bg-white rounded-xl border border-stone-200 px-3 py-2 shadow-sm">
+                <img src="${ASSETS.adieImg}" alt="阿蝶" class="w-9 h-9 rounded-full object-cover border-2 border-amber-400 shrink-0" />
+                <p class="text-xs text-stone-700 leading-snug">
+                  <span class="font-bold text-amber-700">阿蝶：</span>「蜘蛛網被五色鳥撞破了，快補起來吧！」
+                </p>
               </div>
             </div>
 
@@ -905,11 +815,6 @@
                 activeGapId: curGap ? curGap.id : null,
                 dimmed: true
               })}
-              ${showFirstTeach ? `
-                <div class="absolute top-2 left-2 right-2 bg-amber-50/95 border border-amber-200 text-amber-900 text-[11px] font-semibold px-3 py-1.5 rounded-xl shadow-sm text-center pointer-events-none">
-                  💡 不黏線撐住網，黏線抓小蟲。
-                </div>
-              ` : ""}
             </div>
 
             <!-- Bottom Thread Selector -->
@@ -1024,8 +929,8 @@
                 setInputLock(true);
                 render();
                 setTimeout(() => {
-                  s04GlowActive = true;
-                  state.stage = "S04";
+                  s02GlowActive = true;
+                  state.stage = "S02";
                   saveState();
                   setInputLock(false);
                   render();
@@ -1039,6 +944,7 @@
             }
           });
         });
+
         if (!state.tutorialSeen) {
           showModal(`
             <div class="p-5 overflow-y-auto space-y-3">
@@ -1065,19 +971,19 @@
         }
       }
 
-      else if (state.stage === "S04") {
+      else if (state.stage === "S02") {
         screen.innerHTML = `
           <div class="flex-1 flex flex-col justify-between p-4 overflow-y-auto thin-scroll fade-enter">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
                 <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">補網完成</span>
-                <span class="text-xs text-stone-400 font-medium">S04 獵物黏上網</span>
+                <span class="text-xs text-stone-400 font-medium">S02 獵物黏上網</span>
               </div>
 
               <div class="relative w-full aspect-[6/5] rounded-2xl overflow-hidden border border-stone-200 shadow-sm bg-sky-50">
                 ${buildWebBaseSVG({
                   showGaps: false,
-                  glowing: s04GlowActive,
+                  glowing: s02GlowActive,
                   spiderPos: "hub",
                   showFly: true,
                   flyAnimate: true
@@ -1096,22 +1002,22 @@
                   「補好了！有小蟲黏住了！幫蜘蛛清出一條路吧！」
                 </p>
               </div>
-              <button id="s04NextBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow-md transition">
+              <button id="s02NextBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-sm shadow-md transition">
                 我知道了，開始清路
               </button>
             </div>
           </div>
         `;
-        s04GlowActive = false;
-        document.getElementById("s04NextBtn").addEventListener("click", () => {
+        s02GlowActive = false;
+        document.getElementById("s02NextBtn").addEventListener("click", () => {
           playSfx("select");
-          state.stage = "S05";
+          state.stage = "S03";
           saveState();
           render();
         });
       }
 
-      else if (state.stage === "S05") {
+      else if (state.stage === "S03") {
         const rem = getRemainingOnPathCount();
         const pathClear = rem === 0;
 
@@ -1149,7 +1055,7 @@
             <!-- Bottom Status / Action -->
             <div class="pt-1">
               ${pathClear ? `
-                <button id="s05RevealBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-base shadow-md transition sprout-pop">
+                <button id="s03RevealBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-base shadow-md transition sprout-pop">
                   揭開真相
                 </button>
               ` : `
@@ -1183,122 +1089,69 @@
           });
         });
 
-        const revealBtn = document.getElementById("s05RevealBtn");
+        const revealBtn = document.getElementById("s03RevealBtn");
         if (revealBtn) {
           revealBtn.addEventListener("click", () => {
             playSfx("complete");
-            state.s06Line = 0;
-        state.stage = "S06";
+            state.taskCompleted = true;
+            if (!state.rewardClaimed) {
+              state.rewardClaimed = true;
+            }
+            state.playCount = (state.playCount || 0) + 1;
+            state.stage = "S04";
             saveState();
             render();
           });
         }
       }
 
-      else if (state.stage === "S06" && state.s06Line < 2) {
-        const first = state.s06Line === 0;
-        const line = first
-          ? "「成功啦！你補好了四處破洞，又清掉擋路的雜物，幫蜘蛛順利抓到獵物了！」"
-          : "「原來蜘蛛絲各有本領！不黏的線撐住網，黏黏的線負責抓小蟲，少了哪一種都不行呢！」";
+      else if (state.stage === "S04") {
         screen.innerHTML = `
-          <div class="flex-1 flex flex-col justify-center p-4 space-y-4 bg-emerald-50">
-            <div class="h-40 rounded-xl overflow-hidden">${buildWebBaseSVG({spiderPos:"prey", showFly:true})}</div>
-            <div class="rounded-xl bg-white p-4 shadow-sm">
-              <div class="flex items-center gap-2 font-bold text-amber-800"><img src="${ASSETS.adieImg}" alt="" class="w-10 h-10 rounded-full object-cover">阿蝶</div>
-              <p class="mt-2 text-sm leading-relaxed">${line}</p>
-            </div>
-            <button id="s06NextLine" class="touch-btn rounded-xl bg-emerald-700 text-white font-bold">${first ? "下一句" : "查看真相卡"}</button>
-          </div>`;
-        document.getElementById("s06NextLine").onclick = () => {
-          state.s06Line++;
-          saveState();
-          render();
-        };
-      }
-
-      else if (state.stage === "S06") {
-        screen.innerHTML = `
-          <div class="flex-1 flex flex-col overflow-y-auto thin-scroll fade-enter">
-            <!-- Static Completed Spider Position Banner -->
-            <div class="px-4 pt-3 pb-2 bg-emerald-50/70 border-b border-stone-200">
-              <div class="w-full h-36 rounded-xl overflow-hidden border border-stone-200 bg-sky-50">
+          <div class="flex-1 flex flex-col justify-between p-5 bg-gradient-to-b from-emerald-50 to-[var(--cream-50)] overflow-y-auto thin-scroll fade-enter">
+            <div class="space-y-4">
+              <!-- Completed Spider Position Banner (Spider moved to prey) -->
+              <div class="w-full h-36 rounded-2xl overflow-hidden border border-stone-200 bg-sky-50 shadow-sm">
                 ${buildWebBaseSVG({
                   showGaps: false,
                   spiderPos: "prey",
                   showFly: true
                 })}
               </div>
-            </div>
 
-            <!-- Truth Card Content -->
-            <div class="p-4 space-y-4 flex-1 flex flex-col justify-between">
-              <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">真相卡</span>
-                  <span class="text-[11px] font-semibold text-stone-500">人面蜘蛛的蜘蛛網</span>
+              <div class="flex flex-col items-center text-center space-y-2.5">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
+                  <span>✓</span> 任務完成
                 </div>
-                <h2 class="text-base font-bold text-stone-800">蜘蛛網不是每條線都會黏</h2>
-                <p class="text-xs font-medium text-emerald-800">同一張蜘蛛網，蜘蛛絲也有不同工作。</p>
-                <div class="rounded-xl overflow-hidden border border-stone-200 aspect-[4/3]">
-                  <img src="${ASSETS.spiderPhotoImg}" alt="人面蜘蛛" class="w-full h-full object-cover" />
-                </div>
-                <p class="text-xs text-stone-700 leading-relaxed">
-                  以人面蜘蛛的圓網為例，不黏的支撐絲像骨架，撐起整張網；一圈圈的捕捉絲帶著黏液，幫忙黏住小蟲。原來，同一張網裡，蜘蛛絲也有不同工作！蜘蛛有減少被黏住的構造與走路方式。阿蝶可沒有這些本領，碰到網也可能被抓住，所以要繞開飛喔！
-                </p>
-                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-[11px] text-emerald-900">
-                  🔎 園區的展望台附近與林間步道有機會可以看見人面蜘蛛，可以去找找看喔！
-                </div>
-              </div>
-
-              <button id="s06CompleteBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-base shadow-md transition">
-                完成任務
-              </button>
-            </div>
-          </div>
-        `;
-        document.getElementById("s06CompleteBtn").addEventListener("click", () => {
-          playSfx("complete");
-          state.taskCompleted = true;
-          state.stage = "S07";
-          saveState();
-          render();
-        });
-      }
-
-      else if (state.stage === "S07") {
-        screen.innerHTML = `
-          <div class="flex-1 flex flex-col justify-between p-5 bg-gradient-to-b from-emerald-50 to-[var(--cream-50)] overflow-y-auto thin-scroll fade-enter">
-            <div class="space-y-4 mt-2">
-              <div class="flex flex-col items-center text-center space-y-2">
-                <div class="w-20 h-20 rounded-full overflow-hidden border-4 border-amber-400 shadow-md sprout-pop">
+                <div class="w-20 h-20 rounded-full overflow-hidden border-4 border-amber-400 shadow-md sprout-pop bg-white">
                   <img src="${ASSETS.adieImg}" alt="阿蝶" class="w-full h-full object-cover" />
                 </div>
-                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">
-                  <span>✓</span> 補網任務已完成
+                <div class="w-full bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-1.5">
+                  <div class="text-xs font-bold text-amber-700">阿蝶（停在花叢旁）</div>
+                  <p class="text-sm font-bold text-stone-800 leading-relaxed">
+                    恭喜破關！幫人面蜘蛛補好蜘蛛網、抓到獵物！
+                  </p>
+                </div>
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold">
+                  <span>🔓</span> 可以解鎖一格蒐集進度
                 </div>
               </div>
-
-              <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-2.5">
-                <div class="text-xs font-bold text-amber-700">阿蝶（停在花叢旁）</div>
-                <p class="text-sm text-stone-700 leading-relaxed">
-                  「謝謝你！在園區裡很多地方都可以看到人面蜘蛛，可以仔細看看牠們怎麼捕獲獵物，用眼睛看，別碰壞牠的家喔！」
-                </p>
-              </div>
-
             </div>
 
-            <button id="s07ReturnBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-base shadow-lg transition mt-4">
-              完成關卡・返回主線
-            </button>
+            <div class="mt-4 space-y-1.5">
+              <button id="s04ReturnBtn" class="touch-btn w-full rounded-2xl bg-[var(--forest-700)] hover:bg-[var(--forest-900)] text-white font-bold text-base shadow-lg transition">
+                完成關卡・返回主線
+              </button>
+              <p class="text-[11px] text-center text-stone-400">返回 LINE@ 主線觀看破關故事並解鎖蒐集進度（重玩不重複給獎）</p>
+            </div>
           </div>
         `;
-        document.getElementById("s07ReturnBtn").addEventListener("click", () => {
+        document.getElementById("s04ReturnBtn").addEventListener("click", () => {
           state.taskCompleted = true;
           saveState();
           if (window.liff?.isInClient?.()) {
             window.liff.closeWindow();
           } else {
-            showToast("關卡已完成，可關閉此頁返回主線。");
+            showToast("關卡已完成！返回 LINE@ 主線並解鎖一格蒐集進度。");
           }
         });
       }
@@ -1362,27 +1215,22 @@
 
     function jumpToStageForDev(target) {
       fadingDebrisIds.clear();
-      if (target === "S01" || target === "S02") {
-        state.stage = target;
-      } else if (target === "S03") {
-        state.stage = "S03";
+      if (target === "S01") {
+        state.stage = "S01";
         state.repairedGaps = [];
         state.selectedThread = null;
+      } else if (target === "S02") {
+        state.stage = "S02";
+        state.repairedGaps = ["R1", "C1", "R2", "C2"];
+        s02GlowActive = true;
+      } else if (target === "S03") {
+        state.stage = "S03";
+        state.repairedGaps = ["R1", "C1", "R2", "C2"];
+        state.clearedDebrisIds = [];
       } else if (target === "S04") {
         state.stage = "S04";
         state.repairedGaps = ["R1", "C1", "R2", "C2"];
-        s04GlowActive = true;
-      } else if (target === "S05") {
-        state.stage = "S05";
-        state.repairedGaps = ["R1", "C1", "R2", "C2"];
-        state.clearedDebrisIds = [];
-      } else if (target === "S06") {
-        state.s06Line = 0;
-        state.stage = "S06";
-        state.repairedGaps = ["R1", "C1", "R2", "C2"];
         state.clearedDebrisIds = ["leaf_01", "drop_01", "petal_01"];
-      } else if (target === "S07") {
-        state.stage = "S07";
         state.taskCompleted = true;
       }
       saveState();
@@ -1410,8 +1258,9 @@
     });
 
 
-    document.getElementById("devJumpS03HalfBtn").addEventListener("click", () => {
-      state.stage = "S03";
+    document.getElementById("devJumpS01HalfBtn").addEventListener("click", () => {
+      state.stage = "S01";
+      state.tutorialSeen = true;
       state.repairedGaps = ["R1", "C1"];
       state.selectedThread = null;
       saveState();
@@ -1419,10 +1268,10 @@
     });
 
     document.getElementById("devTriggerIdleBtn").addEventListener("click", () => {
-      if (state.stage === "S03" || state.stage === "S05") {
+      if (state.stage === "S01" || state.stage === "S03") {
         triggerIdleHint();
       } else {
-        showToast("請先切換至 S03 或 S05 可操作畫面", 2000);
+        showToast("請先切換至 S01 或 S03 可操作畫面", 2000);
       }
     });
 
